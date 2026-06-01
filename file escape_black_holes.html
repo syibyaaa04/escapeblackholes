@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 Escape the Black Hole</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: #000;
+            color: #fff;
+        }
+
+        /* Stars Background */
+        #stars-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle linear infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .star.layer1 {
+            animation: moveStars1 50s linear infinite;
+        }
+
+        .star.layer2 {
+            animation: moveStars2 30s linear infinite;
+        }
+
+        .star.layer3 {
+            animation: moveStars3 20s linear infinite;
+        }
+
+        @keyframes moveStars1 {
+            from { transform: translateY(0); }
+            to { transform: translateY(100vh); }
+        }
+
+        @keyframes moveStars2 {
+            from { transform: translateY(0) translateX(0); }
+            to { transform: translateY(100vh) translateX(50px); }
+        }
+
+        @keyframes moveStars3 {
+            from { transform: translateY(0) translateX(0); }
+            to { transform: translateY(100vh) translateX(-30px); }
+        }
+
+        /* Screens */
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Main Menu */
+        #main-menu {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .menu-title {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 50px rgba(102, 126, 234, 0.5);
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.8)); }
+            50% { filter: drop-shadow(0 0 40px rgba(240, 147, 251, 0.9)); }
+        }
+
+        .menu-subtitle {
+            font-size: 1.2rem;
+            color: #a0a0ff;
+            margin-bottom: 3rem;
+            letter-spacing: 3px;
+        }
+
+        .menu-btn {
+            padding: 15px 50px;
+            margin: 10px;
+            font-size: 1.2rem;
+            border: 2px solid #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            color: #fff;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .menu-btn:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.6);
+        }
+
+        /* How to Play Screen */
+        #how-to-play {
+            flex-direction: column;
+            padding: 2rem;
+        }
+
+        .how-to-content {
+            max-width: 700px;
+            background: rgba(20, 20, 40, 0.95);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 2px solid #667eea;
+            box-shadow: 0 0 50px rgba(102, 126, 234, 0.3);
+        }
+
+        .how-to-content h2 {
+            color: #f093fb;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        .how-to-content h3 {
+            color: #667eea;
+            margin: 1.5rem 0 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .how-to-content p {
+            color: #c0c0ff;
+            line-height: 1.6;
+            margin-bottom: 0.8rem;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 1rem 0;
+        }
+
+        .key-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .key {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 0 #4a5568, 0 0 15px rgba(102, 126, 234, 0.5);
+        }
+
+        .key-desc {
+            color: #e0e0ff;
+        }
+
+        /* Game Canvas Container */
+        #game-screen {
+            position: relative;
+        }
+
+        #game-canvas {
+            display: block;
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0f0f1a 50%, #000 100%);
+        }
+
+        /* Game UI */
+        #game-ui {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 20;
+            display: none;
+        }
+
+        .ui-item {
+            background: rgba(20, 20, 40, 0.8);
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-bottom: 10px;
+            border: 1px solid #667eea;
+            font-size: 1rem;
+        }
+
+        .ui-item span {
+            color: #f093fb;
+            font-weight: bold;
+        }
+
+        #pause-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            color: #f093fb;
+            text-shadow: 0 0 30px rgba(240, 147, 251, 0.8);
+            display: none;
+            z-index: 25;
+            animation: pausePulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pausePulse {
+            0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        /* Educational Popup */
+        #edu-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 15, 35, 0.98);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 2px solid #667eea;
+            box-shadow: 0 0 60px rgba(102, 126, 234, 0.5);
+            max-width: 450px;
+            z-index: 30;
+            display: none;
+            text-align: center;
+            animation: popupAppear 0.4s ease-out;
+        }
+
+        @keyframes popupAppear {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        #edu-popup h3 {
+            color: #f093fb;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        #edu-popup .edu-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        #edu-popup p {
+            color: #d0d0ff;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+
+        #edu-popup .close-btn {
+            padding: 10px 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: #fff;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        #edu-popup .close-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(102, 126, 234, 0.7);
+        }
+
+        /* Game Over Screen */
+        #game-over {
+            flex-direction: column;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        #game-over h2 {
+            font-size: 3.5rem;
+            color: #ff4757;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(255, 71, 87, 0.7);
+        }
+
+        #game-over .final-stats {
+            margin: 2rem 0;
+        }
+
+        #game-over .stat {
+            font-size: 1.5rem;
+            color: #a0a0ff;
+            margin: 0.5rem 0;
+        }
+
+        #game-over .stat span {
+            color: #f093fb;
+            font-weight: bold;
+        }
+
+        /* Level Up Notification */
+        #level-up {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.5rem;
+            color: #00ff88;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+            display: none;
+            z-index: 25;
+            animation: levelUpAnim 2s ease-out forwards;
+        }
+
+        @keyframes levelUpAnim {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.8); }
+            20% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.2); }
+            80% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px) scale(0.9); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .menu-title {
+                font-size: 2.5rem;
+            }
+            .how-to-content {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Stars Background -->
+    <div id="stars-container"></div>
+
+    <!-- Main Menu Screen -->
+    <div id="main-menu" class="screen active">
+        <h1 class="menu-title">🌌 Escape the Black Hole</h1>
+        <p class="menu-subtitle">A Space Survival Adventure</p>
+        <button class="menu-btn" onclick="startGame()">🚀 Start Game</button>
+        <button class="menu-btn" onclick="showHowToPlay()">📖 How to Play</button>
+    </div>
+
+    <!-- How to Play Screen -->
+    <div id="how-to-play" class="screen">
+        <div class="how-to-content">
+            <h2>🎮 How to Play</h2>
+            
+            <h3>🎯 Objective</h3>
+            <p>Survive as long as possible! Avoid the black hole's gravitational pull and dodge incoming asteroids. The longer you survive, the higher your score!</p>
+            
+            <h3>⌨️ Controls</h3>
+            <div class="controls-grid">
+                <div class="key-item">
+                    <div class="key">W</div>
+                    <span class="key-desc">Move Up</span>
+                </div>
+                <div class="key-item">
+                    <div class="key">A</div>
+                    <span class="key-desc">Move Left</span>
+                </div>
+                <div class="key-item">
+                    <div class="key">S</div>
+                    <span class="key-desc">Move Down</span>
+                </div>
+                <div class="key-item">
+                    <div class="key">D</div>
+                    <span class="key-desc">Move Right</span>
+                </div>
+                <div class="key-item">
+                    <div class="key">P</div>
+                    <span class="key-desc">Pause Game</span>
+                </div>
+            </div>
+            
+            <h3>🌑 About Black Holes</h3>
+            <p>Black holes are regions in space where gravity is so strong that nothing—not even light—can escape. They form when massive stars collapse at the end of their life cycle. The boundary around a black hole is called the <strong>event horizon</strong>—cross it, and there's no return!</p>
+            
+            <h3>📚 Learn While You Play</h3>
+            <p>As you progress through levels, you'll discover fascinating facts about black holes, gravity, space-time, and the universe!</p>
+            
+            <button class="menu-btn" onclick="showMainMenu()">← Back to Menu</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- Game UI -->
+    <div id="game-ui">
+        <div class="ui-item">⏱️ Score: <span id="score-display">0</span></div>
+        <div class="ui-item">📊 Level: <span id="level-display">1</span></div>
+    </div>
+
+    <!-- Pause Indicator -->
+    <div id="pause-indicator">⏸️ PAUSED</div>
+
+    <!-- Level Up Notification -->
+    <div id="level-up">🎉 LEVEL UP!</div>
+
+    <!-- Educational Popup -->
+    <div id="edu-popup">
+        <div class="edu-icon" id="edu-icon">🌑</div>
+        <h3 id="edu-title">Did You Know?</h3>
+        <p id="edu-content"></p>
+        <button class="close-btn" onclick="closeEducationalPopup()">Got it! ✨</button>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="game-over" class="screen">
+        <h2>💀 GAME OVER</h2>
+        <p style="font-size: 1.5rem; color: #a0a0ff; margin-bottom: 1rem;">You crossed the Event Horizon!</p>
+        <div class="final-stats">
+            <p class="stat">Final Score: <span id="final-score">0</span></p>
+            <p class="stat">Level Reached: <span id="final-level">1</span></p>
+            <p class="stat">Time Survived: <span id="final-time">0s</span></p>
+        </div>
+        <button class="menu-btn" onclick="startGame()">🔄 Play Again</button>
+        <button class="menu-btn" onclick="showMainMenu()">🏠 Main Menu</button>
+    </div>
+
+    <script>
+        // ============ STARS BACKGROUND ============
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            container.innerHTML = '';
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const layer = Math.random();
+                if (layer < 0.33) {
+                    star.classList.add('layer1');
+                    star.style.width = star.style.height = '1px';
+                } else if (layer < 0.66) {
+                    star.classList.add('layer2');
+                    star.style.width = star.style.height = '2px';
+                } else {
+                    star.classList.add('layer3');
+                    star.style.width = star.style.height = '3px';
+                }
+                
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 5 + 's';
+                star.style.animationDuration = (2 + Math.random() * 3) + 's';
+                
+                container.appendChild(star);
+            }
+        }
+
+        createStars();
+
+        // ============ SCREEN MANAGEMENT ============
+        function hideAllScreens() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('game-ui').style.display = 'none';
+            document.getElementById('pause-indicator').style.display = 'none';
+        }
+
+        function showMainMenu() {
+            hideAllScreens();
+            document.getElementById('main-menu').classList.add('active');
+            cancelAnimationFrame(gameLoop);
+            isGameRunning = false;
+        }
+
+        function showHowToPlay() {
+            hideAllScreens();
+            document.getElementById('how-to-play').classList.add('active');
+        }
+
+        // ============ EDUCATIONAL CONTENT ============
+        const educationalFacts = [
+            // Level 1 - Black Holes Basics
+            [
+                { icon: '🌑', title: 'What is a Black Hole?', content: 'A black hole is a region in space where gravity is so incredibly strong that nothing—not even light traveling at 300,000 km/s—can escape from it!' },
+                { icon: '⚫', title: 'Invisible Giants', content: 'Black holes are invisible because no light can escape them. We detect them by observing how they affect nearby stars and gas!' },
+                { icon: '🔭', title: 'First Black Hole Image', content: 'In 2019, scientists captured the first-ever image of a black hole in galaxy M87, located 55 million light-years away!' }
+            ],
+            // Level 2 - Gravity
+            [
+                { icon: '🍎', title: 'Universal Gravity', content: 'Gravity exists between ALL objects with mass. You and your phone are gravitationally attracted to each other—just very weakly!' },
+                { icon: '📏', title: 'Inverse Square Law', content: 'Gravity weakens with distance squared: move twice as far away, and gravity becomes 4 times weaker. This is why you feel safer at the edges!' },
+                { icon: '🌍', title: 'Escape Velocity', content: "Earth's escape velocity is 11.2 km/s. A black hole's escape velocity exceeds 300,000 km/s—faster than light itself!" }
+            ],
+            // Level 3 - Event Horizon
+            [
+                { icon: '🚫', title: 'Point of No Return', content: 'The event horizon is not a physical surface—it\'s an invisible boundary. Once crossed, you\'d need to travel faster than light to escape, which is impossible!' },
+                { icon: '⏰', title: 'Frozen in Time', content: 'From an outside observer\'s view, objects falling into a black hole appear to slow down and freeze at the event horizon due to extreme time dilation!' },
+                { icon: '🔴', title: 'Redshift Effect', content: 'Light escaping near the event horizon gets stretched into longer wavelengths (redshifted), making objects appear increasingly red before fading away!' }
+            ],
+            // Level 4 - Space-Time
+            [
+                { icon: '🕐', title: 'Time Dilation', content: 'Near a black hole, time passes slower! One hour near a black hole could equal 7 years on Earth—this is real physics, not just science fiction!' },
+                { icon: '🌀', title: 'Warped Space', content: 'Mass bends the fabric of space-time itself. Black holes create such extreme curves that space literally folds back on itself!' },
+                { icon: '🔮', title: 'Gravitational Lensing', content: 'Black holes bend light from distant stars, acting like cosmic magnifying glasses. This helps astronomers see galaxies behind them!' }
+            ],
+            // Level 5+ - Advanced Concepts
+            [
+                { icon: '💥', title: 'Stellar Death', content: 'When a star 20+ times our Sun\'s mass dies, its core collapses in milliseconds, compressing matter into an incredibly dense point—a black hole is born!' },
+                { icon: '🌌', title: 'Supermassive Black Holes', content: 'At the center of most galaxies—including ours—lurk supermassive black holes millions to billions of times the Sun\'s mass. Ours is called Sagittarius A*!' },
+                { icon: '☢️', title: 'Hawking Radiation', content: 'Stephen Hawking theorized that black holes slowly evaporate by emitting radiation. A stellar black hole would take longer than the age of the universe to evaporate!' },
+                { icon: '🍝', title: 'Spaghettification', content: 'Falling into a black hole would stretch you like spaghetti! The gravity at your feet would be so much stronger than at your head that you\'d be pulled apart.' },
+                { icon: '⚡', title: 'Quasars', content: 'When supermassive black holes actively consume matter, they create quasars—the brightest objects in the universe, outshining entire galaxies!' }
+            ]
+        ];
+
+        let shownFacts = new Set();
+        let lastFactTime = 0;
+        const FACT_INTERVAL = 25000; // Show fact every 25 seconds
+
+        function getEducationalFact(level) {
+            const levelIndex = Math.min(level - 1, educationalFacts.length - 1);
+            const facts = educationalFacts[levelIndex];
+            
+            // Filter out already shown facts
+            const availableFacts = facts.filter((_, i) => !shownFacts.has(`${levelIndex}-${i}`));
+            
+            if (availableFacts.length === 0) {
+                // Reset shown facts for this level
+                facts.forEach((_, i) => shownFacts.delete(`${levelIndex}-${i}`));
+                return facts[Math.floor(Math.random() * facts.length)];
+            }
+            
+            const factIndex = facts.indexOf(availableFacts[Math.floor(Math.random() * availableFacts.length)]);
+            shownFacts.add(`${levelIndex}-${factIndex}`);
+            return facts[factIndex];
+        }
+
+        function showEducationalPopup(fact) {
+            const popup = document.getElementById('edu-popup');
+            document.getElementById('edu-icon').textContent = fact.icon;
+            document.getElementById('edu-title').textContent = fact.title;
+            document.getElementById('edu-content').textContent = fact.content;
+            popup.style.display = 'block';
+            isPaused = true;
+        }
+
+        function closeEducationalPopup() {
+            document.getElementById('edu-popup').style.display = 'none';
+            isPaused = false;
+            lastFactTime = Date.now();
+        }
+
+        // ============ GAME VARIABLES ============
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let player, blackHole, asteroids, particles;
+        let score, level, startTime, isGameRunning, isPaused, gameLoop;
+        let keys = {};
+
+        // Level configuration - faster progression
+        const levelConfig = {
+            1: { gravityMultiplier: 0.8, asteroidCount: 3, asteroidSpeed: 1.2, timeToNext: 15000 },
+            2: { gravityMultiplier: 1.0, asteroidCount: 5, asteroidSpeed: 1.5, timeToNext: 18000 },
+            3: { gravityMultiplier: 1.2, asteroidCount: 7, asteroidSpeed: 1.8, timeToNext: 20000 },
+            4: { gravityMultiplier: 1.4, asteroidCount: 9, asteroidSpeed: 2.0, timeToNext: 22000 },
+            5: { gravityMultiplier: 1.6, asteroidCount: 11, asteroidSpeed: 2.2, timeToNext: 25000 }
+        };
+
+        function getConfig(lvl) {
+            if (lvl <= 5) return levelConfig[lvl];
+            // Progressive difficulty after level 5
+            return {
+                gravityMultiplier: 1.6 + (lvl - 5) * 0.15,
+                asteroidCount: Math.min(11 + (lvl - 5) * 2, 20),
+                asteroidSpeed: 2.2 + (lvl - 5) * 0.2,
+                timeToNext: 25000 + (lvl - 5) * 3000
+            };
+        }
+
+        // ============ GAME INITIALIZATION ============
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initGame() {
+            resizeCanvas();
+            
+            player = {
+                x: canvas.width * 0.2,
+                y: canvas.height * 0.5,
+                vx: 0,
+                vy: 0,
+                radius: 15,
+                speed: 0.5,
+                maxSpeed: 6,
+                friction: 0.98
+            };
+
+            blackHole = {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                radius: 40,
+                eventHorizon: 80,
+                gravityStrength: 800,
+                rotation: 0
+            };
+
+            asteroids = [];
+            particles = [];
+            score = 0;
+            level = 1;
+            startTime = Date.now();
+            lastFactTime = Date.now();
+            shownFacts.clear();
+            isPaused = false;
+            isGameRunning = true;
+
+            spawnAsteroids();
+        }
+
+        function spawnAsteroids() {
+            const config = getConfig(level);
+            asteroids = [];
+            
+            for (let i = 0; i < config.asteroidCount; i++) {
+                spawnAsteroid();
+            }
+        }
+
+        function spawnAsteroid() {
+            const config = getConfig(level);
+            const edge = Math.floor(Math.random() * 4);
+            let x, y;
+            
+            switch (edge) {
+                case 0: x = Math.random() * canvas.width; y = -30; break;
+                case 1: x = canvas.width + 30; y = Math.random() * canvas.height; break;
+                case 2: x = Math.random() * canvas.width; y = canvas.height + 30; break;
+                case 3: x = -30; y = Math.random() * canvas.height; break;
+            }
+
+            const angle = Math.atan2(canvas.height / 2 - y, canvas.width / 2 - x);
+            const speed = (0.5 + Math.random() * 1.5) * config.asteroidSpeed;
+
+            asteroids.push({
+                x, y,
+                vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 2,
+                vy: Math.sin(angle) * speed + (Math.random() - 0.5) * 2,
+                radius: 10 + Math.random() * 20,
+                rotation: 0,
+                rotationSpeed: (Math.random() - 0.5) * 0.1,
+                vertices: generateAsteroidVertices()
+            });
+        }
+
+        function generateAsteroidVertices() {
+            const vertices = [];
+            const count = 7 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2;
+                const dist = 0.7 + Math.random() * 0.3;
+                vertices.push({ angle, dist });
+            }
+            return vertices;
+        }
+
+        // ============ GAME UPDATE ============
+        function update() {
+            if (isPaused || !isGameRunning) return;
+
+            const config = getConfig(level);
+            const currentTime = Date.now();
+
+            // Update score
+            score = Math.floor((currentTime - startTime) / 100);
+            document.getElementById('score-display').textContent = score;
+
+            // Check level up
+            const timeInLevel = currentTime - startTime - (level - 1) * getConfig(Math.max(1, level - 1)).timeToNext;
+            if (timeInLevel > config.timeToNext && level < 10) {
+                levelUp();
+            }
+
+            // Show educational facts periodically
+            if (currentTime - lastFactTime > FACT_INTERVAL) {
+                const fact = getEducationalFact(level);
+                showEducationalPopup(fact);
+            }
+
+            // Player movement
+            if (keys['w'] || keys['arrowup']) player.vy -= player.speed;
+            if (keys['s'] || keys['arrowdown']) player.vy += player.speed;
+            if (keys['a'] || keys['arrowleft']) player.vx -= player.speed;
+            if (keys['d'] || keys['arrowright']) player.vx += player.speed;
+
+            // Apply gravity toward black hole
+            const dx = blackHole.x - player.x;
+            const dy = blackHole.y - player.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const gravityForce = (blackHole.gravityStrength * config.gravityMultiplier) / (dist * dist);
+            
+            player.vx += (dx / dist) * gravityForce;
+            player.vy += (dy / dist) * gravityForce;
+
+            // Apply friction and max speed
+            player.vx *= player.friction;
+            player.vy *= player.friction;
+            
+            const speed = Math.sqrt(player.vx * player.vx + player.vy * player.vy);
+            if (speed > player.maxSpeed) {
+                player.vx = (player.vx / speed) * player.maxSpeed;
+                player.vy = (player.vy / speed) * player.maxSpeed;
+            }
+
+            player.x += player.vx;
+            player.y += player.vy;
+
+            // Boundary constraints
+            player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
+            player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+
+            // Check event horizon collision
+            if (dist < blackHole.eventHorizon) {
+                gameOver();
+                return;
+            }
+
+            // Update asteroids
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                const ast = asteroids[i];
+                
+                // Gravity effect on asteroids
+                const adx = blackHole.x - ast.x;
+                const ady = blackHole.y - ast.y;
+                const adist = Math.sqrt(adx * adx + ady * ady);
+                const aGravity = (blackHole.gravityStrength * 0.5) / (adist * adist);
+                
+                ast.vx += (adx / adist) * aGravity;
+                ast.vy += (ady / adist) * aGravity;
+                
+                ast.x += ast.vx;
+                ast.y += ast.vy;
+                ast.rotation += ast.rotationSpeed;
+
+                // Check asteroid-player collision
+                const pdx = player.x - ast.x;
+                const pdy = player.y - ast.y;
+                const pDist = Math.sqrt(pdx * pdx + pdy * pdy);
+                
+                if (pDist < player.radius + ast.radius) {
+                    gameOver();
+                    return;
+                }
+
+                // Remove asteroids in black hole and respawn
+                if (adist < blackHole.eventHorizon) {
+                    createParticles(ast.x, ast.y, '#ff6b6b');
+                    asteroids.splice(i, 1);
+                    spawnAsteroid();
+                }
+                // Remove off-screen asteroids
+                else if (ast.x < -100 || ast.x > canvas.width + 100 || 
+                         ast.y < -100 || ast.y > canvas.height + 100) {
+                    asteroids.splice(i, 1);
+                    spawnAsteroid();
+                }
+            }
+
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.02;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            // Update black hole rotation
+            blackHole.rotation += 0.02;
+        }
+
+        function createParticles(x, y, color) {
+            for (let i = 0; i < 10; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1 + Math.random() * 3;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    color
+                });
+            }
+        }
+
+        function levelUp() {
+            level++;
+            document.getElementById('level-display').textContent = level;
+            
+            // Show level up notification
+            const levelUpEl = document.getElementById('level-up');
+            levelUpEl.textContent = `🎉 LEVEL ${level}!`;
+            levelUpEl.style.display = 'block';
+            
+            setTimeout(() => {
+                levelUpEl.style.display = 'none';
+            }, 2000);
+
+            // Show educational fact on level up
+            const fact = getEducationalFact(level);
+            setTimeout(() => {
+                showEducationalPopup(fact);
+            }, 500);
+
+            // Spawn more asteroids
+            const config = getConfig(level);
+            while (asteroids.length < config.asteroidCount) {
+                spawnAsteroid();
+            }
+        }
+
+        // ============ GAME RENDERING ============
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw gravitational field visualization
+            drawGravityField();
+
+            // Draw black hole
+            drawBlackHole();
+
+            // Draw particles
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3 * p.life, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            });
+
+            // Draw asteroids
+            asteroids.forEach(ast => {
+                drawAsteroid(ast);
+            });
+
+            // Draw player spaceship
+            drawPlayer();
+
+            // Draw event horizon warning
+            const dist = Math.sqrt(
+                Math.pow(player.x - blackHole.x, 2) + 
+                Math.pow(player.y - blackHole.y, 2)
+            );
+            if (dist < blackHole.eventHorizon * 2) {
+                const warningAlpha = 1 - (dist / (blackHole.eventHorizon * 2));
+                ctx.strokeStyle = `rgba(255, 50, 50, ${warningAlpha * 0.5})`;
+                ctx.lineWidth = 3;
+                ctx.setLineDash([10, 10]);
+                ctx.beginPath();
+                ctx.arc(blackHole.x, blackHole.y, blackHole.eventHorizon, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function drawGravityField() {
+            const gradient = ctx.createRadialGradient(
+                blackHole.x, blackHole.y, blackHole.radius,
+                blackHole.x, blackHole.y, 300
+            );
+            gradient.addColorStop(0, 'rgba(100, 50, 150, 0.3)');
+            gradient.addColorStop(0.5, 'rgba(70, 30, 120, 0.1)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(blackHole.x, blackHole.y, 300, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawBlackHole() {
+            // Accretion disk
+            ctx.save();
+            ctx.translate(blackHole.x, blackHole.y);
+            ctx.rotate(blackHole.rotation);
+
+            // Outer glow
+            for (let i = 5; i >= 0; i--) {
+                const gradient = ctx.createRadialGradient(0, 0, blackHole.radius, 0, 0, blackHole.eventHorizon + i * 15);
+                gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                gradient.addColorStop(0.5, `rgba(150, 100, 255, ${0.1 - i * 0.015})`);
+                gradient.addColorStop(1, 'rgba(255, 100, 200, 0)');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(0, 0, blackHole.eventHorizon + i * 15, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Spiral arms
+            ctx.strokeStyle = 'rgba(200, 150, 255, 0.3)';
+            ctx.lineWidth = 2;
+            for (let arm = 0; arm < 3; arm++) {
+                ctx.beginPath();
+                for (let i = 0; i < 100; i++) {
+                    const angle = (i / 100) * Math.PI * 4 + (arm * Math.PI * 2 / 3);
+                    const r = blackHole.radius + (i / 100) * (blackHole.eventHorizon * 1.5);
+                    const x = Math.cos(angle) * r;
+                    const y = Math.sin(angle) * r * 0.3;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            // Event horizon (solid black)
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(blackHole.x, blackHole.y, blackHole.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Inner ring
+            ctx.strokeStyle = 'rgba(100, 80, 200, 0.8)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(blackHole.x, blackHole.y, blackHole.radius + 5, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function drawAsteroid(ast) {
+            ctx.save();
+            ctx.translate(ast.x, ast.y);
+            ctx.rotate(ast.rotation);
+            
+            ctx.fillStyle = '#6b5b7a';
+            ctx.strokeStyle = '#8b7b9a';
+            ctx.lineWidth = 2;
+            
+            ctx.beginPath();
+            ast.vertices.forEach((v, i) => {
+                const x = Math.cos(v.angle) * ast.radius * v.dist;
+                const y = Math.sin(v.angle) * ast.radius * v.dist;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            ctx.restore();
+        }
+
+        function drawPlayer() {
+            ctx.save();
+            ctx.translate(player.x, player.y);
+            
+            // Calculate rotation based on velocity
+            const angle = Math.atan2(player.vy, player.vx);
+            ctx.rotate(angle + Math.PI / 2);
+
+            // Engine glow
+            const engineGlow = ctx.createRadialGradient(0, 15, 0, 0, 15, 20);
+            engineGlow.addColorStop(0, 'rgba(100, 200, 255, 0.8)');
+            engineGlow.addColorStop(0.5, 'rgba(50, 150, 255, 0.4)');
+            engineGlow.addColorStop(1, 'rgba(0, 100, 255, 0)');
+            
+            ctx.fillStyle = engineGlow;
+            ctx.beginPath();
+            ctx.arc(0, 15, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ship body
+            ctx.fillStyle = '#4a90d9';
+            ctx.strokeStyle = '#6ab0ff';
+            ctx.lineWidth = 2;
+            
+            ctx.beginPath();
+            ctx.moveTo(0, -20);
+            ctx.lineTo(-12, 15);
+            ctx.lineTo(0, 8);
+            ctx.lineTo(12, 15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Cockpit
+            ctx.fillStyle = '#88d0ff';
+            ctx.beginPath();
+            ctx.ellipse(0, -5, 4, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // Shield/aura effect based on proximity to black hole
+            const dist = Math.sqrt(
+                Math.pow(player.x - blackHole.x, 2) + 
+                Math.pow(player.y - blackHole.y, 2)
+            );
+            const dangerLevel = 1 - Math.min(1, dist / (blackHole.eventHorizon * 3));
+            
+            if (dangerLevel > 0) {
+                const shieldGlow = ctx.createRadialGradient(
+                    player.x, player.y, player.radius,
+                    player.x, player.y, player.radius + 20
+                );
+                shieldGlow.addColorStop(0, `rgba(255, ${100 - dangerLevel * 100}, ${100 - dangerLevel * 100}, ${dangerLevel * 0.5})`);
+                shieldGlow.addColorStop(1, 'rgba(255, 0, 0, 0)');
+                
+                ctx.fillStyle = shieldGlow;
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.radius + 20, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // ============ GAME LOOP ============
+        function gameLoopFn() {
+            update();
+            draw();
+            if (isGameRunning) {
+                gameLoop = requestAnimationFrame(gameLoopFn);
+            }
+        }
+
+        function startGame() {
+            hideAllScreens();
+            document.getElementById('game-screen').classList.add('active');
+            document.getElementById('game-ui').style.display = 'block';
+            
+            initGame();
+            gameLoop = requestAnimationFrame(gameLoopFn);
+
+            // Show first educational fact after a short delay
+            setTimeout(() => {
+                if (isGameRunning && !isPaused) {
+                    const fact = getEducationalFact(1);
+                    showEducationalPopup(fact);
+                }
+            }, 3000);
+        }
+
+        function gameOver() {
+            isGameRunning = false;
+            cancelAnimationFrame(gameLoop);
+            
+            const finalTime = Math.floor((Date.now() - startTime) / 1000);
+            
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-level').textContent = level;
+            document.getElementById('final-time').textContent = finalTime + 's';
+            
+            hideAllScreens();
+            document.getElementById('game-over').classList.add('active');
+        }
+
+        function togglePause() {
+            if (!isGameRunning || document.getElementById('edu-popup').style.display === 'block') return;
+            
+            isPaused = !isPaused;
+            document.getElementById('pause-indicator').style.display = isPaused ? 'block' : 'none';
+        }
+
+        // ============ EVENT LISTENERS ============
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            if (isGameRunning) {
+                blackHole.x = canvas.width / 2;
+                blackHole.y = canvas.height / 2;
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            
+            if (e.key.toLowerCase() === 'p') {
+                togglePause();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+
+        // Prevent scrolling with arrow keys
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
